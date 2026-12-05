@@ -1,0 +1,11 @@
+create table if not exists users(id serial primary key,username text unique not null,email text unique not null,pass_hash text not null,balance bigint not null default 1000 check(balance>=0),role text not null default 'user',banned boolean not null default false,last_daily timestamptz,created_at timestamptz not null default now());
+create table if not exists tx(id bigserial primary key,user_id int references users(id) on delete cascade,type text not null,amount bigint not null,balance_after bigint not null,note text,created_at timestamptz not null default now());
+create table if not exists rounds(id bigserial primary key,user_id int references users(id) on delete cascade,game text not null,bet bigint not null,payout bigint not null,detail jsonb,created_at timestamptz not null default now());
+create table if not exists games(slug text primary key,name text not null,category text not null,enabled boolean not null default true,edge numeric not null default 0.03);
+create table if not exists reset_tokens(token_hash text primary key,user_id int references users(id) on delete cascade,expires timestamptz not null);
+create table if not exists settings(key text primary key,value text not null);
+create index if not exists rounds_user on rounds(user_id,id desc);
+create index if not exists tx_user on tx(user_id,id desc);
+insert into games(slug,name,category) values('colour','Colour Trading','Trading'),('aviator','Aviator','Crash'),('chicken','Chicken Road','Crash'),('mines','Mines','Arcade'),('dice','Dice','Arcade'),('roulette','Live Roulette','Live Casino'),('wheel','Lucky Wheel','Arcade'),('slots','Slot Machine','Arcade') on conflict do nothing;
+insert into settings values('daily_coins','500'),('site_name','Royal Demo Casino') on conflict do nothing;
+insert into games(slug,name,category) values('dragontiger','Dragon Tiger','Live Casino'),('andarbahar','Andar Bahar','Live Casino'),('baccarat','Baccarat','Live Casino'),('teenpatti','Teen Patti','Live Casino'),('sicbo','Sic Bo','Live Casino'),('plinko','Plinko','Arcade'),('keno','Keno','Arcade'),('numpred','Number Prediction','Arcade') on conflict do nothing;
